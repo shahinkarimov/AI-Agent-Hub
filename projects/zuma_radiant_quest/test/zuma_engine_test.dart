@@ -1,15 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuma_radiant_quest/core/storage/save_manager.dart';
 import 'package:zuma_radiant_quest/game/engine/zuma_engine.dart';
 import 'package:zuma_radiant_quest/game/models/game_types.dart';
 import 'package:zuma_radiant_quest/game/models/level_track.dart';
+import 'package:zuma_radiant_quest/game/models/shop_and_quests.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Zuma Radiant Quest Engine & Math Tests', () {
-    test('Level tracks and spline evaluators initialize correctly', () {
+    test('All 10 level tracks and spline evaluators initialize correctly', () {
       final levels = LevelTrack.getAllLevels();
-      expect(levels.length, equals(5));
+      expect(levels.length, equals(10));
 
       for (final track in levels) {
         expect(track.evaluator.totalLength, greaterThan(500.0));
@@ -70,8 +72,17 @@ void main() {
       engine.score = engine.track.targetScore;
       engine.update(0.016);
 
-      // Score progress should reflect full or near full
       expect(engine.score, greaterThanOrEqualTo(engine.track.targetScore));
+    });
+
+    test('Shop and Quest definitions are valid', () {
+      final quests = QuestDef.getAllQuests();
+      expect(quests.length, equals(12));
+
+      final save = SaveManager.instance;
+      expect(save.unlockedShooters.contains('frog'), isTrue);
+      expect(save.unlockedThemes.contains('mayanSlate'), isTrue);
+      expect(save.unlockedMusics.contains('tribal'), isTrue);
     });
   });
 }

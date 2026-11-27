@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import '../../game/models/shop_and_quests.dart';
 import '../storage/save_manager.dart';
 import 'wav_synthesizer.dart';
 
@@ -9,7 +10,7 @@ class SoundManager {
   static const MethodChannel _channel = MethodChannel('zuma_radiant_quest/native');
   final Map<String, Uint8List> _sfxCache = {};
   final Map<int, Uint8List> _bgmCache = {};
-  int _currentBgmTemple = -1;
+  int _currentBgmTrack = -1;
 
   void preload() {
     _sfxCache['shoot'] = WavSynthesizer.generateShoot();
@@ -67,16 +68,21 @@ class SoundManager {
     } catch (_) {}
   }
 
-  Future<void> playBgm(int templeIndex) async {
+  Future<void> playMusicTheme(MusicTheme theme) async {
+    await playBgm(theme.audioIndex);
+  }
+
+  Future<void> playBgm(int trackIndex) async {
     if (!SaveManager.instance.bgmEnabled) return;
-    if (_currentBgmTemple == templeIndex) return;
+    final int effectiveTrack = ((trackIndex - 1) % 4) + 1;
+    if (_currentBgmTrack == effectiveTrack) return;
     try {
-      Uint8List? bytes = _bgmCache[templeIndex];
+      Uint8List? bytes = _bgmCache[effectiveTrack];
       if (bytes == null) {
-        bytes = WavSynthesizer.generateBgm(templeIndex);
-        _bgmCache[templeIndex] = bytes;
+        bytes = WavSynthesizer.generateMusicTheme(effectiveTrack);
+        _bgmCache[effectiveTrack] = bytes;
       }
-      _currentBgmTemple = templeIndex;
+      _currentBgmTrack = effectiveTrack;
       await _channel.invokeMethod('playBgm', {
         'bytes': bytes,
         'loop': true,
@@ -86,7 +92,7 @@ class SoundManager {
 
   Future<void> stopBgm() async {
     try {
-      _currentBgmTemple = -1;
+      _currentBgmTrack = -1;
       await _channel.invokeMethod('stopBgm');
     } catch (_) {}
   }

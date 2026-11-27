@@ -261,7 +261,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
               style: const TextStyle(fontSize: 16, color: AppTheme.gold, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
-            if (_track.levelNumber < 5)
+            if (_track.levelNumber < 10)
               _buildDialogButton(
                 label: 'NÖVBƏTİ MƏRHƏLƏ',
                 color: AppTheme.gold,
@@ -271,7 +271,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
                   _nextLevel();
                 },
               ),
-            if (_track.levelNumber < 5) const SizedBox(height: 12),
+            if (_track.levelNumber < 10) const SizedBox(height: 12),
             _buildDialogButton(
               label: 'YENİDƏN OYNA',
               color: const Color(0xFF3B82F6),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/audio/sound_manager.dart';
+import '../../core/storage/save_manager.dart';
 import '../models/game_types.dart';
 import '../models/level_track.dart';
 import '../models/marble_entity.dart';
@@ -248,6 +249,7 @@ class ZumaEngine {
         bullet = null;
         coinsEarned++;
         score += 500;
+        SaveManager.instance.incrementMetric('coins', 1);
         _addScoreProgress(500);
         floatingTexts.add(FloatingText(
           x: coin.position.dx,
@@ -460,6 +462,10 @@ class ZumaEngine {
 
       score += earnedScore;
       _addScoreProgress(earnedScore);
+      SaveManager.instance.incrementMetric('pops', matchCount);
+      if (comboCount > 1) {
+        SaveManager.instance.incrementMetric('combos', 1);
+      }
 
       final Offset burstPos = track.evaluator.getPointAtDistance(chain[centerIdx].distance);
 
@@ -527,6 +533,8 @@ class ZumaEngine {
       final int blastScore = toRemove.length * 120;
       score += blastScore;
       _addScoreProgress(blastScore);
+      SaveManager.instance.incrementMetric('bombs', 1);
+      SaveManager.instance.incrementMetric('pops', toRemove.length);
       floatingTexts.add(FloatingText(
         x: blastCenter.dx,
         y: blastCenter.dy - 20,

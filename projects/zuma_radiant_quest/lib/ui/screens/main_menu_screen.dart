@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../core/audio/sound_manager.dart';
 import '../../core/storage/save_manager.dart';
+import '../../game/models/shop_and_quests.dart';
 import '../app_theme.dart';
 import 'game_screen.dart';
 import 'guide_screen.dart';
 import 'level_select_screen.dart';
+import 'quests_screen.dart';
+import 'shop_screen.dart';
 
 class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});
@@ -26,7 +29,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
       duration: const Duration(seconds: 4),
     )..repeat();
 
-    _audio.playBgm(1);
+    _audio.playMusicTheme(_save.selectedMusic);
   }
 
   @override
@@ -46,7 +49,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
               decoration: const BoxDecoration(
                 gradient: RadialGradient(
                   center: Alignment.center,
-                  radius: 1.2,
+                  radius: 1.25,
                   colors: [
                     Color(0xFF1E2836),
                     Color(0xFF111822),
@@ -60,7 +63,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
           // Central Menu Panel
           Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -80,8 +83,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppTheme.gold.withAlpha(140),
-                                blurRadius: 30,
+                                color: AppTheme.gold.withAlpha(150),
+                                blurRadius: 32,
                                 spreadRadius: 4,
                               ),
                             ],
@@ -93,7 +96,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
                       );
                     },
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
 
                   // Game Title
                   ShaderMask(
@@ -104,16 +107,16 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
                       'ZUMA RADIANT QUEST',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 38,
+                        fontSize: 36,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 2.5,
                         color: Colors.white,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   const Text(
-                    'Qədim Mayya Məbədinin Parlaq Zümrüd Macərası',
+                    'Qədim Mayya Məbədinin Parlaq Zümrüd və Kosmik Macərası',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -121,36 +124,63 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
                       letterSpacing: 1.1,
                     ),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 24),
 
-                  // Coins & Unlocked Level Status Card
+                  // Coins, Unlocked Level & Selected Skin Status Card
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                     decoration: BoxDecoration(
-                      color: AppTheme.panelBg.withAlpha(200),
+                      color: AppTheme.panelBg.withAlpha(210),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppTheme.gold.withAlpha(100), width: 1.5),
+                      border: Border.all(color: AppTheme.gold.withAlpha(120), width: 1.5),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 20,
+                      runSpacing: 8,
                       children: [
-                        const Icon(Icons.monetization_on, color: AppTheme.gold, size: 24),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${_save.coins} Qızıl',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.monetization_on, color: AppTheme.gold, size: 22),
+                            const SizedBox(width: 6),
+                            Text(
+                              '${_save.coins} Qızıl',
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 24),
-                        const Icon(Icons.star, color: AppTheme.gold, size: 24),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Açıq Mərhələ: ${_save.unlockedLevel}/5',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.star, color: AppTheme.gold, size: 22),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Açıq Mərhələ: ${_save.unlockedLevel}/10',
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(_save.selectedShooter.icon, color: _save.selectedShooter.primaryColor, size: 22),
+                            const SizedBox(width: 6),
+                            Text(
+                              _save.selectedShooter.titleAz,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: _save.selectedShooter.primaryColor,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 26),
 
                   // Menu Buttons
                   _buildMenuButton(
@@ -163,16 +193,16 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => GameScreen(levelIndex: _save.unlockedLevel.clamp(1, 5)),
+                          builder: (_) => GameScreen(levelIndex: _save.unlockedLevel.clamp(1, 10)),
                         ),
                       ).then((_) => setState(() {}));
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
 
                   _buildMenuButton(
                     icon: Icons.grid_view_rounded,
-                    label: 'MƏRHƏLƏ SEÇİMİ',
+                    label: 'MƏRHƏLƏ SEÇİMİ (10 Mərhələ)',
                     color: const Color(0xFF1E293B),
                     textColor: Colors.white,
                     borderColor: AppTheme.jade,
@@ -184,7 +214,39 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
                       ).then((_) => setState(() {}));
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
+
+                  _buildMenuButton(
+                    icon: Icons.storefront_rounded,
+                    label: 'MƏBƏD MAĞAZASI',
+                    color: const Color(0xFF1E293B),
+                    textColor: Colors.white,
+                    borderColor: const Color(0xFFD97706),
+                    onTap: () {
+                      _audio.playSfx('click');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShopScreen()),
+                      ).then((_) => setState(() {}));
+                    },
+                  ),
+                  const SizedBox(height: 12),
+
+                  _buildMenuButton(
+                    icon: Icons.assignment_rounded,
+                    label: 'MƏBƏD TAPŞIRIQLARI',
+                    color: const Color(0xFF1E293B),
+                    textColor: Colors.white,
+                    borderColor: const Color(0xFF8B5CF6),
+                    onTap: () {
+                      _audio.playSfx('click');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const QuestsScreen()),
+                      ).then((_) => setState(() {}));
+                    },
+                  ),
+                  const SizedBox(height: 12),
 
                   _buildMenuButton(
                     icon: Icons.menu_book_rounded,
@@ -200,7 +262,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
                       );
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
                   // Sound & Music Toggles Row
                   Row(
@@ -222,7 +284,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
                         onPressed: () {
                           _save.toggleBgm();
                           if (_save.bgmEnabled) {
-                            _audio.playBgm(1);
+                            _audio.playMusicTheme(_save.selectedMusic);
                           } else {
                             _audio.stopBgm();
                           }
@@ -254,11 +316,11 @@ class _MainMenuScreenState extends State<MainMenuScreen> with SingleTickerProvid
     required VoidCallback onTap,
   }) {
     return SizedBox(
-      width: 290,
-      height: 52,
+      width: 310,
+      height: 50,
       child: ElevatedButton.icon(
         onPressed: onTap,
-        icon: Icon(icon, color: textColor),
+        icon: Icon(icon, color: textColor, size: 22),
         label: Text(label),
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
