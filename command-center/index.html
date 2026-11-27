@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autonomous AI Command Center — Şahin Kərimov</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-orb"></div>
+        <div>
+          <h1>Autonomous AI Command Center</h1>
+          <span class="sub">Şahin Kərimov High-Performance Workstation</span>
+        </div>
+      </div>
+      <div class="top-status">
+        <div class="status-indicator">
+          <span class="pulse-dot"></span>
+          <span>Bütün Sistemlər Aktivdir</span>
+        </div>
+        <div class="badge">Google DeepMind Architecture</div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-grid">
+      <!-- KPI Stats -->
+      <section class="kpi-row">
+        <div class="kpi-card">
+          <span class="kpi-title">Mütəxəssis Skill-lər</span>
+          <span class="kpi-value" id="skill-count">4,096</span>
+          <span class="kpi-meta text-success">↑ 100% İndekslənib</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Core Daimi Qoruyucu</span>
+          <span class="kpi-value" id="core-count">24 / 24</span>
+          <span class="kpi-meta text-primary">Always-Active Guardrails</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Qoşulmuş MCP-lər</span>
+          <span class="kpi-value">5 Server</span>
+          <span class="kpi-meta text-accent">Memory, Playwright, Filesystem</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">İcra Rejimi</span>
+          <span class="kpi-value">100% Avtonom</span>
+          <span class="kpi-meta text-success">Zero-Terminal Interaction</span>
+        </div>
+      </section>
+
+      <!-- Center Dual Panels -->
+      <div class="panels-split">
+        <!-- Left: Core 24 Matrix -->
+        <div class="card panel-core">
+          <div class="card-header">
+            <h2>🧠 Core 24 Qoruyucu Matrisi</h2>
+            <span class="chip">Toxunulmaz Təməl</span>
+          </div>
+          <div class="core-grid" id="core-grid">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Right: MCP Mesh & System Stream -->
+        <div class="side-col">
+          <!-- MCP Mesh -->
+          <div class="card panel-mcp">
+            <div class="card-header">
+              <h2>⚡ Aktiv MCP Şəbəkəsi</h2>
+              <span class="chip chip-live">Canlı Əlaqə</span>
+            </div>
+            <div class="mcp-list">
+              <div class="mcp-item">
+                <div class="mcp-info">
+                  <strong>Memory (Knowledge Graph)</strong>
+                  <span>@modelcontextprotocol/server-memory</span>
+                </div>
+                <span class="status-pill status-ok">Connected</span>
+              </div>
+              <div class="mcp-item">
+                <div class="mcp-info">
+                  <strong>Playwright Browser Automation</strong>
+                  <span>@playwright/mcp@latest</span>
+                </div>
+                <span class="status-pill status-ok">Connected</span>
+              </div>
+              <div class="mcp-item">
+                <div class="mcp-info">
+                  <strong>Local Filesystem</strong>
+                  <span>@modelcontextprotocol/server-filesystem</span>
+                </div>
+                <span class="status-pill status-ok">Connected</span>
+              </div>
+              <div class="mcp-item">
+                <div class="mcp-info">
+                  <strong>Firebase Development Tools</strong>
+                  <span>firebase-tools@latest</span>
+                </div>
+                <span class="status-pill status-ok">Connected</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-time Agent Log Stream -->
+          <div class="card panel-logs">
+            <div class="card-header">
+              <h2>📜 Avtonom Əməliyyat Jurnalı</h2>
+              <span class="chip">Canlı İzləmə</span>
+            </div>
+            <div class="terminal-log" id="terminal-log">
+              <div class="log-line text-muted">[11:58:43] TASK.md və MEMORY.md faylları uğurla başladıldı.</div>
+              <div class="log-line text-info">[11:58:44] Core 24 Guardrails aktivləşdirildi.</div>
+              <div class="log-line text-success">[11:58:45] Tətbiq modulları yazıldı (index.html, style.css, app.js).</div>
+              <div class="log-line text-accent">[11:58:46] Playwright sınaq serveri işə salınır...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

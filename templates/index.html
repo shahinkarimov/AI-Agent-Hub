@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="az" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Agent Hub · Autonomous Control Center</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            zinc: {
+              950: '#09090b',
+              900: '#121215',
+              850: '#18181b',
+              800: '#27272a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121215;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col selection:bg-indigo-500/30">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-zinc-800/80 bg-zinc-900/60 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base tracking-tight">AI Agent Hub</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Desktop Suite</span>
+          </div>
+          <p class="text-xs text-zinc-400">Browser-Use · Microsoft UFO · Composio</p>
+        </div>
+      </div>
+
+      <!-- System Status Indicators -->
+      <div class="flex items-center gap-4">
+        <div id="statusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-800/60 border border-zinc-700/50 text-xs">
+          <span class="relative flex h-2 w-2">
+            <span id="statusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span id="statusDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span id="statusText" class="text-zinc-300 font-medium">Sistem Hazırdır</span>
+        </div>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span id="headerTotalSkills">1,589 Skill Aktiv</span>
+        </div>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-950/40 border border-indigo-500/30 text-xs text-indigo-300">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span>Gemini 2.5 Flash</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto px-6 py-6 flex-1 flex flex-col gap-6 w-full">
+
+    <!-- Tab Selector -->
+    <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+      <div class="flex items-center gap-2 bg-zinc-900/80 p-1 rounded-xl border border-zinc-800">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-zinc-800 text-white shadow-sm">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          Ümumi İdarəetmə
+        </button>
+        <button onclick="switchTab('browser')" id="tab-browser" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-zinc-800/50">
+          <i data-lucide="globe" class="w-4 h-4 text-cyan-400"></i>
+          Browser-Use (Veb)
+        </button>
+        <button onclick="switchTab('ufo')" id="tab-ufo" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-zinc-800/50">
+          <i data-lucide="monitor" class="w-4 h-4 text-amber-400"></i>
+          Microsoft UFO (Masaüstü)
+        </button>
+        <button onclick="switchTab('composio')" id="tab-composio" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-zinc-800/50">
+          <i data-lucide="plug" class="w-4 h-4 text-rose-400"></i>
+          Composio (Alətlər)
+        </button>
+        <button onclick="switchTab('harvester')" id="tab-harvester" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-zinc-800/50">
+          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+          Skill Harvester (Toplayıcı)
+        </button>
+      </div>
+
+      <!-- Quick Stop Button -->
+      <button onclick="stopExecution()" id="globalStopBtn" class="hidden px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-sm font-semibold flex items-center gap-2 transition-all">
+        <i data-lucide="square" class="w-4 h-4 fill-rose-400"></i>
+        İcranı Dayandır
+      </button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD BENTO GRID -->
+    <div id="content-dashboard" class="tab-content flex flex-col gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <!-- Card 1: Browser-Use -->
+        <div class="group bg-gradient-to-b from-zinc-900 to-zinc-950 p-6 rounded-2xl border border-zinc-800 hover:border-cyan-500/40 transition-all flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                <i data-lucide="globe" class="w-6 h-6"></i>
+              </div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full border border-cyan-500/20">Veb Agenti</span>
+            </div>
+            <h3 class="text-xl font-bold tracking-tight mb-2">Browser-Use</h3>
+            <p class="text-sm text-zinc-400 mb-6 leading-relaxed">
+              İnternetdə tam avtonom axtarış edir, saytlarda qeydiyyatdan keçir, məlumat toplayır və formaları doldurur.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <button onclick="quickRunBrowser('Google-da son süni intellekt xəbərlərini axtar')" class="w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 hover:bg-cyan-600 hover:text-white border border-zinc-700/60 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              Sürətli Test: AI Xəbərləri
+            </button>
+            <button onclick="switchTab('browser')" class="w-full py-2 px-4 rounded-xl text-zinc-400 hover:text-cyan-400 text-xs font-medium text-center">
+              Fərdi Tapşırıq Ver $\rightarrow$
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: Microsoft UFO -->
+        <div class="group bg-gradient-to-b from-zinc-900 to-zinc-950 p-6 rounded-2xl border border-zinc-800 hover:border-amber-500/40 transition-all flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                <i data-lucide="monitor" class="w-6 h-6"></i>
+              </div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">Masaüstü OS</span>
+            </div>
+            <h3 class="text-xl font-bold tracking-tight mb-2">Microsoft UFO</h3>
+            <p class="text-sm text-zinc-400 mb-6 leading-relaxed">
+              Windows masaüstündə Notepad, Kalkulyator, Excel və digər tətbiqləri insan kimi vizual görüb idarə edir.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <button onclick="quickRunUFO('Notepad tətbiqini aç və ora salam yaz')" class="w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 hover:bg-amber-600 hover:text-white border border-zinc-700/60 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              Sürətli Test: Notepad Aç
+            </button>
+            <button onclick="switchTab('ufo')" class="w-full py-2 px-4 rounded-xl text-zinc-400 hover:text-amber-400 text-xs font-medium text-center">
+              Fərdi Tapşırıq Ver $\rightarrow$
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 3: Composio -->
+        <div class="group bg-gradient-to-b from-zinc-900 to-zinc-950 p-6 rounded-2xl border border-zinc-800 hover:border-rose-500/40 transition-all flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+                <i data-lucide="plug" class="w-6 h-6"></i>
+              </div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-full border border-rose-500/20">Alətlər Şəbəkəsi</span>
+            </div>
+            <h3 class="text-xl font-bold tracking-tight mb-2">Composio Hub</h3>
+            <p class="text-sm text-zinc-400 mb-6 leading-relaxed">
+              GitHub, Notion, Gmail, Slack və 1000+ xidmətə hazır autentifikasiya və alət idarəetməsi təmin edir.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <button onclick="quickRunComposio('apps')" class="w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 hover:bg-rose-600 hover:text-white border border-zinc-700/60 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              Mövcud Tətbiqləri Göstər
+            </button>
+            <button onclick="switchTab('composio')" class="w-full py-2 px-4 rounded-xl text-zinc-400 hover:text-rose-400 text-xs font-medium text-center">
+              Alətləri İdarə Et $\rightarrow$
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 4: Skill Harvester -->
+        <div class="group bg-gradient-to-b from-zinc-900 to-zinc-950 p-6 rounded-2xl border border-zinc-800 hover:border-emerald-500/40 transition-all flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">Avtonom Toplayıcı</span>
+            </div>
+            <h3 class="text-xl font-bold tracking-tight mb-2">Skill Harvester</h3>
+            <p class="text-sm text-zinc-400 mb-6 leading-relaxed">
+              GitHub və qlobal arxivlərdən son 1 ilin ən yaxşı AI skill-lərini avtomatik tapır, quraşdırır və indeksləyir.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <button onclick="startHarvester()" class="w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 hover:bg-emerald-600 hover:text-white border border-zinc-700/60 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+              Avtomatik Topla və Quraşdır
+            </button>
+            <button onclick="switchTab('harvester')" class="w-full py-2 px-4 rounded-xl text-zinc-400 hover:text-emerald-400 text-xs font-medium text-center">
+              Toplayıcı Paneli $\rightarrow$
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 2: BROWSER-USE DETAILED CONTROLS -->
+    <div id="content-browser" class="tab-content hidden flex flex-col gap-6">
+      <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+              <i data-lucide="globe" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-lg">Browser-Use İdarəetmə Paneli</h2>
+              <p class="text-xs text-zinc-400">Veb saytlarda istədiyiniz mürəkkəb əməliyyatı təbii dildə yazın</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Görüləcək Veb Tapşırığı</label>
+            <textarea id="browserTaskInput" rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-cyan-500 transition-all" placeholder="Məsələn: 'Wikipedia-ya daxil ol və Bakı şəhəri haqqında əsas məlumatları tap'"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Maksimum Addım Sayı</label>
+              <input type="number" id="browserMaxSteps" value="10" min="1" max="50" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-500">
+            </div>
+            <div class="flex items-center justify-between bg-zinc-950 px-4 py-2.5 rounded-xl border border-zinc-800">
+              <div>
+                <span class="text-sm font-medium">Brauzeri Göstər (Görünən Pəncərə)</span>
+                <p class="text-xs text-zinc-500">Agentin necə işlədiyini ekranda canlı izləyin</p>
+              </div>
+              <input type="checkbox" id="browserVisibleToggle" checked class="h-5 w-5 rounded bg-zinc-900 border-zinc-700 text-cyan-500 focus:ring-0">
+            </div>
+          </div>
+
+          <!-- Presets -->
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <span class="text-xs text-zinc-500 font-medium">Şablonlar:</span>
+            <button onclick="setBrowserPreset('Google-a daxil ol və hava proqnozunu axtar')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">🌤️ Hava Proqnozu</button>
+            <button onclick="setBrowserPreset('GitHub trending səhifəsinə bax və top 3 layihəni tap')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">📈 GitHub Trendlər</button>
+            <button onclick="setBrowserPreset('Wikipedia-da Azərbaycanda neft sənayesi tarixini axtar')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">📚 Wikipedia Araşdırması</button>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="startBrowserUse()" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-cyan-600/20 transition-all">
+              <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+              Browser-Use Agentini İşə Sal
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MICROSOFT UFO CONTROLS -->
+    <div id="content-ufo" class="tab-content hidden flex flex-col gap-6">
+      <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col gap-4">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <i data-lucide="monitor" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-lg">Microsoft UFO (Windows Əməliyyat Agenti)</h2>
+            <p class="text-xs text-zinc-400">Windows proqramlarını və sistem əməliyyatlarını avtomatlaşdırın</p>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Windows Tapşırığı</label>
+            <input type="text" id="ufoRequestInput" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500 transition-all" placeholder="Məsələn: 'Notepad aç və ora layihə qeydlərini yaz'">
+          </div>
+
+          <!-- Presets -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="text-xs text-zinc-500 font-medium">Hazır əmrlər:</span>
+            <button onclick="setUfoPreset('Notepad tətbiqini aç və ora salam dünya yaz')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">📝 Notepad-ə Yaz</button>
+            <button onclick="setUfoPreset('Kalkulyatoru aç və 125 * 8 hesablayıb nəticəni göstər')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">🔢 Kalkulyator Hesabla</button>
+            <button onclick="setUfoPreset('Fayl menecerini aç və Yükləmələr qovluğuna bax')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">📁 Qovluqları Aç</button>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="startUFO()" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-600/20 transition-all">
+              <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+              Microsoft UFO Agentini İşə Sal
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: COMPOSIO CONTROLS -->
+    <div id="content-composio" class="tab-content hidden flex flex-col gap-6">
+      <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col gap-4">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
+            <i data-lucide="plug" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-lg">Composio Tətbiq və İnteqrasiya Qovşağı</h2>
+            <p class="text-xs text-zinc-400">Agentləriniz üçün 1000+ tətbiq qoşulması və icra əmrləri</p>
+          </div>
+        </div>
+
+        <!-- Quick Action Tiles -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+          <button onclick="runComposioCommand('apps')" class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-rose-500/50 flex flex-col items-center gap-2 transition-all">
+            <i data-lucide="grid" class="w-5 h-5 text-rose-400"></i>
+            <span class="text-xs font-medium">Bütün Tətbiqlər</span>
+          </button>
+          <button onclick="runComposioCommand('connections')" class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-rose-500/50 flex flex-col items-center gap-2 transition-all">
+            <i data-lucide="link" class="w-5 h-5 text-rose-400"></i>
+            <span class="text-xs font-medium">Qoşulmuş Hesablar</span>
+          </button>
+          <button onclick="runComposioCommand('whoami')" class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-rose-500/50 flex flex-col items-center gap-2 transition-all">
+            <i data-lucide="user" class="w-5 h-5 text-rose-400"></i>
+            <span class="text-xs font-medium">Hesab Məlumatı</span>
+          </button>
+          <button onclick="runComposioCommand('--help')" class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-rose-500/50 flex flex-col items-center gap-2 transition-all">
+            <i data-lucide="help-circle" class="w-5 h-5 text-rose-400"></i>
+            <span class="text-xs font-medium">Yardım & Kömək</span>
+          </button>
+        </div>
+
+        <div class="pt-4 border-t border-zinc-800">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Composio Əmri İcra Et</label>
+          <div class="flex gap-2">
+            <div class="flex items-center bg-zinc-950 border border-zinc-800 rounded-xl px-3 text-zinc-500 font-mono text-xs">composio</div>
+            <input type="text" id="composioCustomCmd" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-rose-500" placeholder="add github və ya apps">
+            <button onclick="runCustomComposio()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs flex items-center gap-2 transition-all">
+              <i data-lucide="terminal" class="w-4 h-4"></i>
+              İcra Et
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SKILL HARVESTER CONTROLS -->
+    <div id="content-harvester" class="tab-content hidden flex flex-col gap-6">
+      <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col gap-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-lg">Avtonom AI Skill Harvester & İndeksləyici</h2>
+              <p class="text-xs text-zinc-400">GitHub, trending repolar və arxivlərdən 1 il əvvələ qədər ən yaxşı AI skill-lərini avtomatik axtarır və quraşdırır</p>
+            </div>
+          </div>
+          <span class="text-xs font-medium text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+            Avtomatik Router & Git Sync
+          </span>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Tarix Aralığı (Keçmişə doğru)</label>
+            <select id="harvesterDays" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500">
+              <option value="365" selected>Son 1 İl (365 gün - Tam Arxiv)</option>
+              <option value="180">Son 6 Ay (180 gün)</option>
+              <option value="90">Son 3 Ay (90 gün)</option>
+              <option value="730">Son 2 İl (730 gün)</option>
+              <option value="30">Son 1 Ay (30 gün)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Maksimum Repozitoriya Sayı</label>
+            <input type="number" id="harvesterRepos" value="25" min="5" max="100" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <!-- Pipeline Execution Flow Details -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 py-2">
+          <div class="bg-zinc-950/80 p-3.5 rounded-xl border border-zinc-800/80">
+            <div class="flex items-center gap-2 mb-1.5 text-emerald-400 font-semibold text-xs">
+              <i data-lucide="search" class="w-3.5 h-3.5"></i>
+              1. Qlobal Axtarış
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-snug">GitHub API ilə `claude-skills`, `agent-skills` və `SKILL.md` fayllarını axtarır.</p>
+          </div>
+
+          <div class="bg-zinc-950/80 p-3.5 rounded-xl border border-zinc-800/80">
+            <div class="flex items-center gap-2 mb-1.5 text-cyan-400 font-semibold text-xs">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              2. Doğrulama & Təmizləmə
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-snug">Metadata, təhlükəsizlik qaydaları və standart format yoxlanılır.</p>
+          </div>
+
+          <div class="bg-zinc-950/80 p-3.5 rounded-xl border border-zinc-800/80">
+            <div class="flex items-center gap-2 mb-1.5 text-amber-400 font-semibold text-xs">
+              <i data-lucide="copy-check" class="w-3.5 h-3.5"></i>
+              3. Dedublikasiya
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-snug">Artıq kompüterdə olan 1,589 skill ilə müqayisə edilir, təkrar yüklənmir.</p>
+          </div>
+
+          <div class="bg-zinc-950/80 p-3.5 rounded-xl border border-zinc-800/80">
+            <div class="flex items-center gap-2 mb-1.5 text-rose-400 font-semibold text-xs">
+              <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+              4. Router & Git Sync
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-snug">Router kataloqu (`skills_manifest.json`) yenilənir və Git repo-ya commit olunur.</p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center gap-4">
+          <button onclick="startHarvester()" class="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-950 transition-all">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+            Avtonom Toplama və Quraşdırma Əməliyyatını Başlat
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSISTENT REAL-TIME LOG CONSOLE -->
+    <div class="bg-zinc-900 rounded-2xl border border-zinc-800 flex flex-col flex-1 shadow-2xl overflow-hidden min-h-[350px]">
+      <div class="px-5 py-3 border-b border-zinc-800 flex items-center justify-between bg-zinc-950/80">
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 mr-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+          </div>
+          <span class="font-mono text-xs font-semibold text-zinc-400 flex items-center gap-2">
+            <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+            Canlı İcra Konsolu (Live Terminal)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="clearConsole()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white text-xs flex items-center gap-1.5 transition-all">
+            <i data-lucide="trash-2" class="w-3 h-3"></i>
+            Təmizlə
+          </button>
+        </div>
+      </div>
+
+      <div id="consoleOutput" class="flex-1 p-4 font-mono text-xs overflow-y-auto space-y-1.5 bg-zinc-950/90 text-zinc-300 leading-relaxed max-h-[450px]">
+        <div class="text-zinc-500 select-none">✨ AI Agent Hub hazırdır. Başlamaq üçün yuxarıdakı kartlardan birinə klikləyin...</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
