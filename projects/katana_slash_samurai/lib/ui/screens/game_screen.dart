@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import '../../core/storage/save_manager.dart';
 import '../../game/engine/katana_engine.dart';
 import '../../game/models/game_types.dart';
@@ -18,12 +19,14 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateMixin {
   late final KatanaEngine engine;
   late final Ticker _ticker;
+  late final FocusNode _focusNode;
   Duration _lastElapsed = Duration.zero;
 
   @override
   void initState() {
     super.initState();
     engine = KatanaEngine(mode: widget.mode);
+    _focusNode = FocusNode();
 
     // Start 60fps Game Loop
     _ticker = createTicker((elapsed) {
@@ -43,8 +46,26 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _ticker.dispose();
     super.dispose();
+  }
+
+  void _onKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent) return;
+
+    if (event.logicalKey == LogicalKeyboardKey.space ||
+        event.logicalKey == LogicalKeyboardKey.keyP) {
+      engine.togglePause();
+    } else if (event.logicalKey == LogicalKeyboardKey.escape) {
+      if (engine.isGameOver || engine.isPaused) {
+        Navigator.of(context).pop();
+      } else {
+        engine.togglePause();
+      }
+    } else if (event.logicalKey == LogicalKeyboardKey.keyR) {
+      engine.restart();
+    }
   }
 
   void _onPointerDown(PointerDownEvent event) {
@@ -67,42 +88,46 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          engine.updateScreenSize(Size(constraints.maxWidth, constraints.maxHeight));
+      body: KeyboardListener(
+        focusNode: _focusNode,
+        autofocus: true,
+        onKeyEvent: _onKeyEvent,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            engine.updateScreenSize(Size(constraints.maxWidth, constraints.maxHeight));
 
-          return Stack(
-            children: [
-              // 1. Gesture Tracking & Custom Painter
-              Positioned.fill(
-                child: Listener(
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: _onPointerDown,
-                  onPointerMove: _onPointerMove,
-                  onPointerUp: _onPointerUp,
-                  child: AnimatedBuilder(
-                    animation: engine,
-                    builder: (context, _) {
-                      return CustomPaint(
-                        painter: KatanaPainter(
-                          dojoTheme: dojoTheme,
-                          bladeSkin: bladeSkin,
-                          fruits: engine.fruits,
-                          halfFruits: engine.halfFruits,
-                          particles: engine.particles,
-                          stains: engine.stains,
-                          bladeTrail: engine.bladeTrail,
-                          floatingScores: engine.floatingScores,
-                          animationTime: engine.animationTime,
-                          isFrozen: engine.isFrozen,
-                          isFrenzy: engine.isFrenzy,
-                        ),
-                        size: Size(constraints.maxWidth, constraints.maxHeight),
-                      );
-                    },
+            return Stack(
+              children: [
+                // 1. Gesture Tracking & Custom Painter
+                Positioned.fill(
+                  child: Listener(
+                    behavior: HitTestBehavior.opaque,
+                    onPointerDown: _onPointerDown,
+                    onPointerMove: _onPointerMove,
+                    onPointerUp: _onPointerUp,
+                    child: AnimatedBuilder(
+                      animation: engine,
+                      builder: (context, _) {
+                        return CustomPaint(
+                          painter: KatanaPainter(
+                            dojoTheme: dojoTheme,
+                            bladeSkin: bladeSkin,
+                            fruits: engine.fruits,
+                            halfFruits: engine.halfFruits,
+                            particles: engine.particles,
+                            stains: engine.stains,
+                            bladeTrail: engine.bladeTrail,
+                            floatingScores: engine.floatingScores,
+                            animationTime: engine.animationTime,
+                            isFrozen: engine.isFrozen,
+                            isFrenzy: engine.isFrenzy,
+                          ),
+                          size: Size(constraints.maxWidth, constraints.maxHeight),
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
 
               // 2. Top HUD Overlay
               SafeArea(
@@ -200,7 +225,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
           );
         },
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildBuffTag(String label, Color color) {
